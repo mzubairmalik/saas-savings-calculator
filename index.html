@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS Savings Calculator — What Could You Save Switching to Free Tools?</title>
+<meta name="description" content="Tick the subscriptions you pay for and see your monthly, yearly and 5-year savings if you switch to verified free and open-source replacements.">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f6f9fb; color: #1e293b; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1, h2, h3 { color: #0F2A44; line-height: 1.2; }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 32px 0 10px; }
+  a { color: #0E7490; }
+  .lede { font-size: 1.05rem; color: #334155; margin: 0 0 20px; }
+  .card { background: #fff; border: 1px solid #dbe7ee; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15,42,68,.06); }
+  .team-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .team-row label { font-weight: 600; color: #0F2A44; }
+  .team-row input { width: 90px; padding: 8px 10px; border: 1px solid #b6cdd8; border-radius: 8px; font-size: 1rem; }
+  .note { font-size: .88rem; color: #64748b; margin: 4px 0 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: #0F2A44; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; padding: 8px 6px; border-bottom: 2px solid #0E7490; }
+  td { padding: 10px 6px; border-bottom: 1px solid #e8f0f4; vertical-align: middle; }
+  tr.off td { opacity: .45; }
+  .svc { font-weight: 600; color: #0F2A44; white-space: nowrap; }
+  .price-cell { white-space: nowrap; }
+  .price-cell input { width: 84px; padding: 6px 8px; border: 1px solid #b6cdd8; border-radius: 8px; font-size: .95rem; }
+  .repl a { display: inline-block; background: #e6f4f8; border: 1px solid #bfe0ea; color: #0E7490; border-radius: 999px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: .88rem; text-decoration: none; font-weight: 600; }
+  .repl a:hover { background: #d2ebf2; }
+  input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0E7490; cursor: pointer; }
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .total-box { background: #0F2A44; color: #fff; border-radius: 12px; padding: 16px; text-align: center; }
+  .total-box .label { font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: #9fd3e0; }
+  .total-box .value { font-size: 1.7rem; font-weight: 800; margin-top: 4px; }
+  .total-box.highlight { background: #0E7490; }
+  .stack-empty { color: #64748b; }
+  .stack-list { margin: 0; padding-left: 20px; }
+  .stack-list li { margin: 6px 0; }
+  .btn { background: #0E7490; color: #fff; border: 0; border-radius: 8px; padding: 11px 20px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: #0a5c72; }
+  .btn.secondary { background: #fff; color: #0E7490; border: 2px solid #0E7490; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  #copyMsg { color: #0E7490; font-weight: 600; }
+  .faq h3 { margin: 18px 0 4px; font-size: 1.05rem; }
+  footer { font-size: .88rem; color: #64748b; border-top: 1px solid #dbe7ee; padding-top: 16px; margin-top: 32px; }
+  @media (max-width: 640px) {
+    .svc { white-space: normal; }
+    th:nth-child(4), td.repl { display: none; }
+    h1 { font-size: 1.5rem; }
+  }
+  @media print {
+    body { background: #fff; }
+    .btn-row, .no-print { display: none !important; }
+    .card { box-shadow: none; border-color: #ccc; }
+    .total-box { background: #fff; color: #0F2A44; border: 2px solid #0F2A44; }
+    .total-box .label { color: #0E7490; }
+    tr.off { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SaaS Savings Calculator</h1>
+  <p class="lede">Tick the subscriptions you pay for. We will add up what they cost you — and show the verified free and open-source replacements that could bring that bill to zero.</p>
+
+  <div class="card">
+    <div class="team-row">
+      <label for="teamSize">Team size (seats):</label>
+      <input type="number" id="teamSize" min="1" max="10000" step="1" value="1">
+    </div>
+    <p class="note">Per-seat prices are multiplied by team size. Some plans are flat-rate rather than per seat — if yours is, set team size to 1 or edit that price to your total. Prices below are typical monthly prices in USD; edit each one to match what you actually pay. Prices change, so check your last invoice.</p>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Pay for?</th><th>Subscription</th><th>Monthly price (USD)</th><th>Free replacement(s)</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Your numbers</h2>
+    <div class="totals">
+      <div class="total-box"><div class="label">Monthly spend</div><div class="value" id="monthlySpend">$0</div></div>
+      <div class="total-box"><div class="label">Yearly spend</div><div class="value" id="yearlySpend">$0</div></div>
+      <div class="total-box highlight"><div class="label">Yearly savings if you switch</div><div class="value" id="yearlySavings">$0</div></div>
+      <div class="total-box highlight"><div class="label">5-year savings</div><div class="value" id="fiveYearSavings">$0</div></div>
+    </div>
+    <p class="note">Savings assume you switch every ticked subscription to a free replacement and cancel the paid plan. Self-hosted tools may still need a small server, and some free tools offer optional paid hosting — the software itself is free.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Your free replacement stack</h2>
+    <div id="stack"><p class="stack-empty">Tick a subscription above and its free replacements will appear here.</p></div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn" id="copyBtn" type="button">Copy summary</button>
+      <button class="btn secondary" id="printBtn" type="button">Print / save as PDF</button>
+      <span id="copyMsg" role="status"></span>
+    </div>
+  </div>
+
+  <h2>How to switch safely</h2>
+  <ol>
+    <li><strong>Export your data first.</strong> Before changing anything, export or back up everything from the paid tool — notes, files, chats, projects — in an open format where possible.</li>
+    <li><strong>Run both in parallel.</strong> Install the free replacement and use it alongside the paid tool for a week or two. Import your exported data and check nothing important is missing.</li>
+    <li><strong>Cancel last.</strong> Only cancel the paid subscription once the free tool is doing the job. Cancelling first risks losing access to your data before you have moved it.</li>
+  </ol>
+  <p>Switch one tool at a time, starting with the one you use least. Each replacement above links to our verified listing, with its licence, platforms and honest limits.</p>
+
+  <div class="faq">
+    <h2>Frequently asked questions</h2>
+    <h3>Are the replacements really free?</h3>
+    <p>Yes. Every replacement listed here is free and open-source software, verified against the tool's official site. Some offer optional paid hosting or support, but you can always download and use the software itself at no cost.</p>
+    <h3>Will the free tool do everything the paid one does?</h3>
+    <p>Not always feature-for-feature. Free tools usually cover the core job very well, but a paid plan may include extras such as advanced admin controls or priority support. That is why we recommend running both in parallel before cancelling.</p>
+    <h3>What about my existing data?</h3>
+    <p>Most paid tools let you export your data, and most free replacements can import common formats. Export first, import into the free tool, and keep the export as a backup until you are settled.</p>
+  </div>
+
+  <footer>
+    <p>Prices shown are typical monthly USD prices at the time of writing and are editable — always check your own invoice, as prices and plans change. Savings figures are estimates based on the prices and team size you enter, and assume paid plans are fully cancelled. This calculator is a planning aid, not financial advice.</p>
+    <p>Built by <a href="https://freeopensourcetools.com/">FreeOpenSourceTools.com</a> — free and open-source tools, verified.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var SERVICES = [
+  { name: "Notion", price: 10.00, replacements: [["AppFlowy", "appflowy"], ["Joplin", "joplin"]] },
+  { name: "Slack", price: 8.75, replacements: [["Zulip", "zulip"], ["Element", "element"]] },
+  { name: "Adobe Creative Cloud", price: 59.99, replacements: [["GIMP", "gimp"], ["Inkscape", "inkscape"], ["Kdenlive", "kdenlive"]] },
+  { name: "ChatGPT Plus", price: 20.00, replacements: [["Jan", "jan"], ["Open WebUI", "open-webui"]] },
+  { name: "Dropbox", price: 11.99, replacements: [["Nextcloud", "nextcloud"], ["Cryptomator", "cryptomator"]] },
+  { name: "Premiere Pro", price: 22.99, replacements: [["Kdenlive", "kdenlive"], ["Shotcut", "shotcut"]] },
+  { name: "Microsoft 365", price: 9.99, replacements: [["LibreOffice", "libreoffice"]] },
+  { name: "Zoom Pro", price: 16.99, replacements: [["Jitsi Meet", "jitsi-meet"]] },
+  { name: "Trello Premium", price: 10.00, replacements: [["Vikunja", "vikunja"], ["Plane", "plane"]] },
+  { name: "Evernote", price: 14.99, replacements: [["Joplin", "joplin"], ["Standard Notes", "standard-notes"]] },
+  { name: "Figma Professional", price: 16.00, replacements: [["Penpot", "penpot"]] },
+  { name: "1Password", price: 4.99, replacements: [["Bitwarden", "bitwarden"], ["KeePassXC", "keepassxc"]] },
+  { name: "Canva Pro", price: 18.00, replacements: [["Penpot", "penpot"], ["GIMP", "gimp"]] }
+];
+
+function clamp(value, min, max, fallback) {
+  var n = parseFloat(value);
+  if (!isFinite(n)) return fallback;
+  if (n < min) return min;
+  if (n > max) return max;
+  return n;
+}
+
+function money(n) {
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function computeTotals(selected, teamSize) {
+  var monthly = 0;
+  selected.forEach(function (s) { monthly += s.price; });
+  monthly = monthly * teamSize;
+  return {
+    monthly: monthly,
+    yearly: monthly * 12,
+    yearlySavings: monthly * 12,
+    fiveYearSavings: monthly * 12 * 5
+  };
+}
+
+var rowsEl = document.getElementById("rows");
+SERVICES.forEach(function (svc, i) {
+  var tr = document.createElement("tr");
+  tr.className = "off";
+  var repl = svc.replacements.map(function (r) {
+    return '<a href="https://freeopensourcetools.com/' + r[1] + '/" target="_blank" rel="noopener">' + r[0] + "</a>";
+  }).join("");
+  tr.innerHTML =
+    '<td><input type="checkbox" id="tick-' + i + '" aria-label="I pay for ' + svc.name + '"></td>' +
+    '<td class="svc"><label for="tick-' + i + '">' + svc.name + "</label></td>" +
+    '<td class="price-cell">$ <input type="number" id="price-' + i + '" min="0" max="100000" step="0.01" value="' + svc.price.toFixed(2) + '" aria-label="' + svc.name + ' monthly price in USD"></td>' +
+    '<td class="repl">' + repl + "</td>";
+  rowsEl.appendChild(tr);
+});
+
+function getState() {
+  var teamSize = Math.round(clamp(document.getElementById("teamSize").value, 1, 10000, 1));
+  var selected = [];
+  SERVICES.forEach(function (svc, i) {
+    var ticked = document.getElementById("tick-" + i).checked;
+    var price = clamp(document.getElementById("price-" + i).value, 0, 100000, svc.price);
+    rowsEl.children[i].className = ticked ? "" : "off";
+    if (ticked) selected.push({ name: svc.name, price: price, replacements: svc.replacements });
+  });
+  return { teamSize: teamSize, selected: selected };
+}
+
+function update() {
+  var state = getState();
+  var totals = computeTotals(state.selected, state.teamSize);
+  document.getElementById("monthlySpend").textContent = money(totals.monthly);
+  document.getElementById("yearlySpend").textContent = money(totals.yearly);
+  document.getElementById("yearlySavings").textContent = money(totals.yearlySavings);
+  document.getElementById("fiveYearSavings").textContent = money(totals.fiveYearSavings);
+
+  var stackEl = document.getElementById("stack");
+  if (state.selected.length === 0) {
+    stackEl.innerHTML = '<p class="stack-empty">Tick a subscription above and its free replacements will appear here.</p>';
+  } else {
+    var items = state.selected.map(function (s) {
+      var links = s.replacements.map(function (r) {
+        return '<a href="https://freeopensourcetools.com/' + r[1] + '/" target="_blank" rel="noopener">' + r[0] + "</a>";
+      }).join(" or ");
+      return "<li><strong>" + s.name + "</strong> (" + money(s.price * state.teamSize) + "/month) → " + links + "</li>";
+    }).join("");
+    stackEl.innerHTML = '<ul class="stack-list">' + items + "</ul>";
+  }
+  return { state: state, totals: totals };
+}
+
+function buildSummary() {
+  var result = update();
+  var state = result.state, totals = result.totals;
+  var lines = ["SaaS Savings Calculator — FreeOpenSourceTools.com", ""];
+  if (state.selected.length === 0) {
+    lines.push("No subscriptions ticked yet.");
+  } else {
+    lines.push("Subscriptions I could replace (team size " + state.teamSize + "):");
+    state.selected.forEach(function (s) {
+      var names = s.replacements.map(function (r) { return r[0]; }).join(" / ");
+      lines.push("- " + s.name + ": " + money(s.price * state.teamSize) + "/month → free: " + names);
+    });
+    lines.push("");
+    lines.push("Monthly spend: " + money(totals.monthly));
+    lines.push("Yearly spend: " + money(totals.yearly));
+    lines.push("Yearly savings if I switch: " + money(totals.yearlySavings));
+    lines.push("5-year savings: " + money(totals.fiveYearSavings));
+  }
+  lines.push("");
+  lines.push("Free replacements verified at https://freeopensourcetools.com/");
+  return lines.join("\n");
+}
+
+document.getElementById("teamSize").addEventListener("input", update);
+SERVICES.forEach(function (svc, i) {
+  document.getElementById("tick-" + i).addEventListener("change", update);
+  document.getElementById("price-" + i).addEventListener("input", update);
+});
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var text = buildSummary();
+  var msg = document.getElementById("copyMsg");
+  function done() { msg.textContent = "Copied!"; setTimeout(function () { msg.textContent = ""; }, 3000); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+});
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* clipboard unavailable */ }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+
+update();
+</script>
+<p style="text-align:center;font-size:14px;color:#475569;margin:24px 0">Free and open source under the <a href="LICENSE">MIT licence</a> · Built by <a href="https://freeopensourcetools.com/">FreeOpenSourceTools.com</a> · <a href="https://freeopensourcetools.com/saas-savings-calculator/">Use it on our site</a></p></body>
+</html>
